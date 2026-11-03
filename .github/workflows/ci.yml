@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Build and test Windows installer
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Validate Windows PowerShell syntax
+        run: |
+          $files = @(Get-Item .\build.ps1) + @(Get-ChildItem .\scripts, .\tests -Filter *.ps1 -Recurse)
+          foreach ($file in $files) {
+            $tokens = $null
+            $parseErrors = $null
+            $null = [Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$parseErrors)
+            if ($parseErrors.Count) { throw "$($file.FullName): $($parseErrors -join '; ')" }
+          }
+
+      - name: Download and verify build dependencies
+        run: .\scripts\Get-BuildDependencies.ps1
+
+      - name: Build offline installer and checksum
+        run: .\build.ps1
+
+      - name: Test installation, SSH, SFTP, rollback, and uninstall
+        run: .\tests\Run-CI.ps1
+
+      - name: Upload integration results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-integration-results
+          path: build/ci-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload verified installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: openssh-offline-windows-x64
+          path: |
+            dist/OpenSSH-Server-10.4.0.0-x64-Offline-Setup.exe
+            dist/OpenSSH-Server-10.4.0.0-x64-Offline-Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,35 @@
+# Generated installers, extracted payloads, tools, and test output.
+/build/
+/dist/
+/payload/
+/tools/
+/downloads/*
+!/downloads/sources.json
+
+# Only the public key embedded by the installer belongs in source control.
+/keys/*
+!/keys/id_rsa.pub
+.ssh/
+id_rsa
+id_ecdsa
+id_ed25519
+test-client-key*
+ssh_host_*_key
+*.pem
+*.pfx
+*.p12
+.env
+.env.*
+!.env.example
+
+# Local editor and operating system files.
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.log
+*.tmp
+Thumbs.db
+Desktop.ini
+.DS_Store
