@@ -116,6 +116,6 @@ GitHub Actions 使用仓库自带的 `GITHUB_TOKEN` 发布，无需额外配置�
 - OpenSSH 发布页：https://github.com/PowerShell/Win32-OpenSSH/releases/tag/10.4.0.0p1-Preview
 - ZIP：https://github.com/PowerShell/Win32-OpenSSH/releases/download/10.4.0.0p1-Preview/OpenSSH-Win64.zip
 - ZIP SHA-256：`b67ff8becd203502190ec42ac7787c24c2cd3325ed7700485fe7a1c83d2a7957`
-- NSIS：https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip
+- NSIS：https://sourceforge.net/projects/nsis/files/NSIS%203/3.13/nsis-3.13.zip/download
 - NSIS ZIP SHA-1（Scoop 上游清单）：`db14f8af2ea346b786c6ae19343f61aaf5e09b8e`
 - OpenSSH 的 `LICENSE.txt` 和 `NOTICE.txt` 随程序安装，NSIS 许可保存在 `tools/nsis-3.13`。

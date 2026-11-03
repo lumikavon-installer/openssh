@@ -18,6 +18,20 @@ function Get-VerifiedArchive([string]$Uri, [string]$Path, [string]$ExpectedHash)
     $partial = "$Path.partial"
     try {
         Invoke-WebRequest -Uri $Uri -OutFile $partial -UseBasicParsing
+        # SourceForge sometimes sends a download page with a signed refresh URL.
+        if ($Uri -match '^https://(?:[a-z0-9-]+\.)*sourceforge\.net/' -and
+            (Get-FileHash -LiteralPath $partial -Algorithm SHA256).Hash -ne $ExpectedHash) {
+            $page = Get-Content -LiteralPath $partial -Raw
+            $refresh = [regex]::Match($page, '(?i)<meta\s+http-equiv="refresh"\s+content="\d+;\s*url=([^"]+)"')
+            if ($refresh.Success) {
+                $downloadUri = [uri][Net.WebUtility]::HtmlDecode($refresh.Groups[1].Value)
+                if ($downloadUri.Scheme -ne 'https' -or
+                    ($downloadUri.Host -ne 'sourceforge.net' -and -not $downloadUri.Host.EndsWith('.sourceforge.net'))) {
+                    throw 'SourceForge returned an unexpected download host.'
+                }
+                Invoke-WebRequest -Uri $downloadUri.AbsoluteUri -OutFile $partial -UseBasicParsing
+            }
+        }
         if ((Get-FileHash -LiteralPath $partial -Algorithm SHA256).Hash -ne $ExpectedHash) {
             throw "Downloaded archive has an unexpected SHA-256: $Uri"
         }
